@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../data/mock_data.dart';
 import '../models/boat.dart';
+import '../widgets/boat_marker.dart';
 
 enum PassoCriacao {
   escrever,        // 1. write a new boat
@@ -37,7 +38,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
   int _indiceEmocaoSelecionada = 3; // Calm por defeito
   int _indicePaisSelecionado = 0;
 
-  // Cores do Figma extraídas do teu snippet
+  // Cores do cartão de papel
   static const Color _azulMarinho = Color(0xFF00064C);
   static const Color _azulPlaceholder = Color(0x6600064C);
   static const Color _fundoBotao = Color(0x5E00064C);
@@ -56,38 +57,48 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     OpcaoEmocao('Anxiety', 'Ansiedade', Color(0xFF8E7A93)),
   ];
 
-  // Área (left, top, width, height) de cada país no mapa
-  final Map<String, Rect> _limitesPaises = const {
-    'Portugal': Rect.fromLTWH(82, 625, 34, 92),
-    'Spain': Rect.fromLTWH(120, 608, 76, 115),
-    'France': Rect.fromLTWH(142, 520, 94, 105),
-    'Italy': Rect.fromLTWH(242, 592, 76, 140),
-    'England': Rect.fromLTWH(126, 402, 60, 108),
-    'Germany': Rect.fromLTWH(230, 442, 68, 96),
-    'Norway': Rect.fromLTWH(214, 290, 60, 116),
-    'Sweden': Rect.fromLTWH(278, 266, 60, 156),
+  // Proporções idênticas às boxes do HomeScreen (leftFactor, topFactor, widthFactor, heightFactor)
+  final Map<String, Rect> _limitesPaisesFatores = const {
+    'Portugal': Rect.fromLTWH(0.20, 0.79, 0.09, 0.11),
+    'Spain': Rect.fromLTWH(0.29, 0.76, 0.20, 0.15),
+    'France': Rect.fromLTWH(0.35, 0.65, 0.24, 0.135),
+    'Italy': Rect.fromLTWH(0.60, 0.74, 0.20, 0.18),
+    'England': Rect.fromLTWH(0.31, 0.50, 0.16, 0.14),
+    'Germany': Rect.fromLTWH(0.57, 0.55, 0.18, 0.125),
+    'Norway': Rect.fromLTWH(0.53, 0.36, 0.16, 0.15),
+    'Sweden': Rect.fromLTWH(0.69, 0.33, 0.16, 0.20),
   };
 
-  List<String> get _listaPaises => _limitesPaises.keys.toList();
-
-  // Zonas de mar aberto calibradas para o mapa_europa.jpg
-  final List<Rect> _zonasMar = const [
-    Rect.fromLTWH(25, 115, 220, 125), // Atlântico Norte / Norwegian Sea (topo)
-    Rect.fromLTWH(85, 240, 120, 145), // Norwegian Basin (entre a Islândia e a Noruega)
-    Rect.fromLTWH(16, 430, 56, 280),  // Oceano Atlântico (a oeste de França, Espanha e Portugal)
-    Rect.fromLTWH(198, 635, 38, 55),  // Mar Mediterrâneo (entre Espanha/França e Itália)
+  // Zonas de mar aberto em proporções (0.0 a 1.0)
+  final List<Rect> _zonasMarFatores = const [
+    Rect.fromLTWH(0.06, 0.14, 0.55, 0.16), // Atlântico Norte / Norwegian Sea
+    Rect.fromLTWH(0.20, 0.30, 0.30, 0.18), // Norwegian Basin
+    Rect.fromLTWH(0.04, 0.54, 0.14, 0.34), // Atlântico (oeste de FR/ES/PT)
+    Rect.fromLTWH(0.49, 0.80, 0.09, 0.07), // Mar Mediterrâneo
   ];
 
+  List<String> get _listaPaises => _limitesPaisesFatores.keys.toList();
+
+  Rect _converterParaPixels(
+      Rect fatores, double larguraMapa, double alturaMapa) {
+    return Rect.fromLTWH(
+      larguraMapa * fatores.left,
+      alturaMapa * fatores.top,
+      larguraMapa * fatores.width,
+      alturaMapa * fatores.height,
+    );
+  }
 
   Offset _calcularPosicaoLivre(Rect areaPais) {
     final random = Random();
     const double tamanhoBarco = 26.0;
-    const double distanciaMinima = 32.0; // Garante espaço visível entre os círculos
+    const double margemBorda = 2.0;
+    const double distanciaMinima = 30.0;
 
-    final double minX = areaPais.left;
-    final double maxX = max(areaPais.left, areaPais.right - tamanhoBarco);
-    final double minY = areaPais.top;
-    final double maxY = max(areaPais.top, areaPais.bottom - tamanhoBarco);
+    final double minX = areaPais.left + margemBorda;
+    final double maxX = max(minX, areaPais.right - tamanhoBarco - margemBorda);
+    final double minY = areaPais.top + margemBorda;
+    final double maxY = max(minY, areaPais.bottom - tamanhoBarco - margemBorda);
 
     bool estaLivre(Offset candidato) {
       for (final barco in mockBoats) {
@@ -99,7 +110,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
       return true;
     }
 
-    // 1. Tenta encontrar uma posição aleatória afastada dos barcos existentes
     for (int i = 0; i < 150; i++) {
       final x = minX + random.nextDouble() * (maxX - minX);
       final y = minY + random.nextDouble() * (maxY - minY);
@@ -110,7 +120,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
       }
     }
 
-    // 2. Se o país já tiver vários barcos, escolhe o ponto mais afastado possível dentro da caixa
     Offset melhorPosicao = Offset(minX, minY);
     double maiorDistancia = -1;
 
@@ -134,15 +143,20 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     return melhorPosicao;
   }
 
-  void _lancarBarco({required bool aleatorio}) {
+  void _lancarBarco({
+    required bool aleatorio,
+    required double larguraMapa,
+    required double alturaMapa,
+  }) {
     final random = Random();
 
-    // Se for aleatório (Let It Drift), escolhe uma zona de mar; caso contrário, usa o país escolhido
-    final Rect areaDestino = aleatorio
-        ? _zonasMar[random.nextInt(_zonasMar.length)]
-        : _limitesPaises[_listaPaises[_indicePaisSelecionado]]!;
+    final Rect fatoresDestino = aleatorio
+        ? _zonasMarFatores[random.nextInt(_zonasMarFatores.length)]
+        : _limitesPaisesFatores[_listaPaises[_indicePaisSelecionado]]!;
 
-    final posicaoLivre = _calcularPosicaoLivre(areaDestino);
+    final areaDestinoPixels =
+    _converterParaPixels(fatoresDestino, larguraMapa, alturaMapa);
+    final posicaoLivre = _calcularPosicaoLivre(areaDestinoPixels);
     final emocao = _emocoes[_indiceEmocaoSelecionada];
 
     final novoBarco = Boat(
@@ -167,12 +181,22 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     });
   }
 
-
   @override
   void initState() {
     super.initState();
     if (widget.paisInicial != null) {
-      final idx = _listaPaises.indexOf(widget.paisInicial!);
+      const mapaPtParaEn = {
+        'Portugal': 'Portugal',
+        'Espanha': 'Spain',
+        'França': 'France',
+        'Itália': 'Italy',
+        'Inglaterra': 'England',
+        'Alemanha': 'Germany',
+        'Noruega': 'Norway',
+        'Suécia': 'Sweden',
+      };
+      final nomeEn = mapaPtParaEn[widget.paisInicial] ?? widget.paisInicial;
+      final idx = _listaPaises.indexOf(nomeEn!);
       if (idx != -1) _indicePaisSelecionado = idx;
     }
   }
@@ -186,7 +210,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
   void _tentarSair() {
     if (_passoAtual == PassoCriacao.zarpar) return;
 
-    // Se ainda não escreveu nada, sai logo sem perguntar
     if (_textoController.text.trim().isEmpty &&
         _passoAtual == PassoCriacao.escrever) {
       Navigator.pop(context);
@@ -200,8 +223,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
       });
     }
   }
-
-
 
   TextStyle _estiloCourier({
     double size = 18,
@@ -255,94 +276,124 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
       },
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        body: Stack(
-          children: [
-            // 1. Fundo do mapa
-            Positioned.fill(
-              child: Image.asset(
-                'assets/images/mapa_europa.jpg',
-                fit: BoxFit.cover,
-              ),
-            ),
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final larguraMapa = constraints.maxWidth;
+            final alturaMapa = constraints.maxHeight;
 
-            // 2. Ícone superior esquerdo (tocar aqui ou fora do cartão abre "Lose Progress")
-            Positioned(
-              top: 40,
-              left: 16,
-              child: GestureDetector(
-                onTap: _tentarSair,
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD9D9D9).withValues(alpha: 0.65),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.pets, color: _azulMarinho, size: 28),
-                ),
-              ),
-            ),
-
-            // 3. Cartão Central (transforma-se nos 6 passos)
-            Center(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                width: 314,
-                height: cartaoGrande ? 530 : 320,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-                decoration: ShapeDecoration(
-                  // Quando exportares a imagem do papel do Figma, troca a cor por DecorationImage:
-                  // image: const DecorationImage(image: AssetImage('assets/images/papel_amassado.png'), fit: BoxFit.cover),
-                  color: _passoAtual == PassoCriacao.zarpar
-                      ? const Color(0xFF0A244D)
-                      : const Color(0xFFE7D8C5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(44),
-                  ),
-                  shadows: const [
-                    BoxShadow(
-                      color: Color(0x66000000),
-                      blurRadius: 30,
-                      offset: Offset(0, 10),
-                      spreadRadius: 5,
+            return Stack(
+              children: [
+                // 1. Mesmo mapa e alinhamento do HomeScreen
+                Positioned.fill(
+                  child: ClipRect(
+                    child: Transform.scale(
+                      scale: 1.0,
+                      alignment: const Alignment(-0.05, -0.1),
+                      child: Image.asset(
+                        'assets/images/mapa_europa.jpg',
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ],
-                ),
-                child: _construirConteudoPasso(),
-              ),
-            ),
-
-            // 4. Barra inferior translúcida (igual ao Figma)
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 24,
-              child: Container(
-                height: 72,
-                decoration: ShapeDecoration(
-                  color: Colors.white.withValues(alpha: 0.50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(31),
                   ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.sailing, color: _azulMarinho, size: 32),
+
+                // 2. Barcos existentes visíveis no mapa por trás do cartão
+                for (final boat in mockBoats)
+                  Positioned(
+                    top: boat.top,
+                    left: boat.left,
+                    child: IgnorePointer(
+                      child: BoatMarker(
+                        boat: boat,
+                        onAtualizar: () {},
+                      ),
+                    ),
+                  ),
+
+                // 3. Mesmo espírito guia do HomeScreen
+                Positioned(
+                  top: 50,
+                  left: 20,
+                  child: CircleAvatar(
+                    backgroundColor: Colors.white24,
+                    child: IconButton(
+                      icon: const Icon(Icons.pets, color: Colors.white),
                       onPressed: _tentarSair,
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.explore_outlined, color: _azulMarinho, size: 32),
-                      onPressed: _tentarSair,
+                  ),
+                ),
+
+                // 4. Cartão Central
+                Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    width: 314,
+                    height: cartaoGrande ? 510 : 320,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 28,
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.anchor, color: _azulMarinho, size: 30),
-                      onPressed: _tentarSair,
+                    decoration: ShapeDecoration(
+                      color: _passoAtual == PassoCriacao.zarpar
+                          ? const Color(0xFF0A244D)
+                          : const Color(0xFFE7D8C5),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(44),
+                      ),
+                      shadows: const [
+                        BoxShadow(
+                          color: Color(0x66000000),
+                          blurRadius: 30,
+                          offset: Offset(0, 10),
+                          spreadRadius: 5,
+                        ),
+                      ],
                     ),
-                  ],
+                    child: _construirConteudoPasso(larguraMapa, alturaMapa),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        // 5. Barra inferior com a mesma estética da app principal
+        bottomNavigationBar: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: const Color(0xFF121829),
+          selectedItemColor: Colors.amber.shade200,
+          unselectedItemColor: Colors.white54,
+          currentIndex: 1,
+          onTap: (novoIndice) {
+            if (novoIndice != 1) {
+              _tentarSair();
+            }
+          },
+          items: [
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.explore),
+              label: 'Oceano',
+            ),
+            BottomNavigationBarItem(
+              icon: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.amber.shade200.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.amber.shade200.withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Icon(
+                  Icons.sailing,
+                  color: Colors.amber.shade200,
+                  size: 20,
                 ),
               ),
+              label: 'Criar Barco',
+            ),
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.anchor),
+              label: 'Porto Seguro',
             ),
           ],
         ),
@@ -350,9 +401,8 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     );
   }
 
-  Widget _construirConteudoPasso() {
+  Widget _construirConteudoPasso(double larguraMapa, double alturaMapa) {
     switch (_passoAtual) {
-    // PASSO 1: write a new boat
       case PassoCriacao.escrever:
         return Column(
           children: [
@@ -386,7 +436,9 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
               onTap: () {
                 if (_textoController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Escreve algo antes de dobrar o barco.')),
+                    const SnackBar(
+                      content: Text('Escreve algo antes de dobrar o barco.'),
+                    ),
                   );
                   return;
                 }
@@ -396,7 +448,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
           ],
         );
 
-    // PASSO 2: set the tone
       case PassoCriacao.escolherEmocao:
         return Column(
           children: [
@@ -433,7 +484,8 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
                         style: _estiloCourier(
                           size: 14,
                           color: _textoBotao,
-                          weight: selecionada ? FontWeight.bold : FontWeight.w400,
+                          weight:
+                          selecionada ? FontWeight.bold : FontWeight.w400,
                         ),
                       ),
                     ),
@@ -444,12 +496,12 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
             const SizedBox(height: 12),
             _botaoPilula(
               texto: 'Pick a Path',
-              onTap: () => setState(() => _passoAtual = PassoCriacao.escolherDestino),
+              onTap: () =>
+                  setState(() => _passoAtual = PassoCriacao.escolherDestino),
             ),
           ],
         );
 
-    // PASSO 3: choose the destination
       case PassoCriacao.escolherDestino:
         return Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -462,17 +514,21 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
             _botaoPilula(
               texto: 'Chart a Course',
               largura: 210,
-              onTap: () => setState(() => _passoAtual = PassoCriacao.escolherPais),
+              onTap: () =>
+                  setState(() => _passoAtual = PassoCriacao.escolherPais),
             ),
             _botaoPilula(
               texto: 'Let It Drift',
               largura: 210,
-              onTap: () => _lancarBarco(aleatorio: true),
+              onTap: () => _lancarBarco(
+                aleatorio: true,
+                larguraMapa: larguraMapa,
+                alturaMapa: alturaMapa,
+              ),
             ),
           ],
         );
 
-    // PASSO 4: select a country
       case PassoCriacao.escolherPais:
         return Column(
           children: [
@@ -510,7 +566,9 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
                             color: selecionado
                                 ? const Color(0xFF1557B0)
                                 : _azulMarinho.withValues(alpha: 0.75),
-                            weight: selecionado ? FontWeight.bold : FontWeight.w400,
+                            weight: selecionado
+                                ? FontWeight.bold
+                                : FontWeight.w400,
                           ),
                         ),
                       );
@@ -523,12 +581,15 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
             _botaoPilula(
               texto: 'Set Sail',
               largura: 175,
-              onTap: () => _lancarBarco(aleatorio: false),
+              onTap: () => _lancarBarco(
+                aleatorio: false,
+                larguraMapa: larguraMapa,
+                alturaMapa: alturaMapa,
+              ),
             ),
           ],
         );
 
-    // PASSO 5: lose progress
       case PassoCriacao.perderProgresso:
         return Column(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -551,7 +612,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
           ],
         );
 
-    // PASSO 6: set sail
       case PassoCriacao.zarpar:
         return Center(
           child: Text(
