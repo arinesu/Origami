@@ -12,6 +12,9 @@ class BoatDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool estaArquivado =
+    barcosArquivados.any((b) => b.id == boat.id);
+
     return Scaffold(
       backgroundColor: const Color(0xFFFBF8F2),
       appBar: AppBar(
@@ -54,7 +57,9 @@ class BoatDetailScreen extends StatelessWidget {
                 children: [
                   ElevatedButton.icon(
                     onPressed: () {
-                      if (!barcosGuardados.contains(boat)) {
+                      // Se estava arquivado, tira dos arquivados e volta a guardar
+                      barcosArquivados.removeWhere((b) => b.id == boat.id);
+                      if (!barcosGuardados.any((b) => b.id == boat.id)) {
                         barcosGuardados.add(boat);
                       }
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -70,18 +75,32 @@ class BoatDetailScreen extends StatelessWidget {
                   const SizedBox(width: 12),
                   TextButton.icon(
                     onPressed: () {
-                      if (!barcosArquivados.contains(boat)) {
+                      if (estaArquivado) {
+                        // Desarquivar
+                        barcosArquivados.removeWhere((b) => b.id == boat.id);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Barco removido dos Arquivados.'),
+                          ),
+                        );
+                      } else {
+                        // Arquivar e remover dos guardados/favoritos
+                        barcosGuardados.removeWhere((b) => b.id == boat.id);
                         barcosArquivados.add(boat);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Barco movido para os Arquivados.'),
+                          ),
+                        );
                       }
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Barco movido para os Arquivados.'),
-                        ),
-                      );
                       Navigator.pop(context);
                     },
-                    icon: const Icon(Icons.archive_outlined),
-                    label: const Text('Arquivar'),
+                    icon: Icon(
+                      estaArquivado
+                          ? Icons.unarchive_outlined
+                          : Icons.archive_outlined,
+                    ),
+                    label: Text(estaArquivado ? 'Desarquivar' : 'Arquivar'),
                   ),
                 ],
               ),
