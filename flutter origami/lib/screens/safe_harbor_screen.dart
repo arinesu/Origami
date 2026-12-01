@@ -19,12 +19,21 @@ class SafeHarborScreen extends StatefulWidget {
 class _SafeHarborScreenState extends State<SafeHarborScreen> {
   int abaSelecionada = 0;
 
+  bool _estaArquivado(Boat barco) {
+    return barcosArquivados.any((b) => b.id == barco.id);
+  }
+
   List<Boat> obterListaAtual() {
     if (abaSelecionada == 0) {
-      return barcosGuardados;
+      // Guardados / Favoritos (ignora os arquivados)
+      return barcosGuardados.where((b) => !_estaArquivado(b)).toList();
     } else if (abaSelecionada == 1) {
-      return mockBoats.where((b) => b.meuBarco).toList();
+      // Meus Barcos (ignora os arquivados)
+      return mockBoats
+          .where((b) => b.meuBarco && !_estaArquivado(b))
+          .toList();
     } else {
+      // Arquivados
       return barcosArquivados;
     }
   }
