@@ -18,7 +18,10 @@ class BoatMarker extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         backgroundColor: boat.cor,
         foregroundColor: Colors.black87,
-        padding: const EdgeInsets.all(10),
+        minimumSize: Size.zero, // Remove o tamanho mínimo padrão do botão
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap, // Remove a margem extra de toque
+        padding: const EdgeInsets.all(5), // Controla a borda à volta do ícone
+        // shape: const CircleBorder(), // Descomenta se quiseres o marcador redondo
       ),
       onPressed: () async {
         await Navigator.push(
@@ -29,17 +32,7 @@ class BoatMarker extends StatelessWidget {
         );
         onAtualizar();
       },
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.sailing, size: 18),
-          const SizedBox(width: 4),
-          Text(
-            boat.emocao,
-            style: const TextStyle(fontSize: 12),
-          ),
-        ],
-      ),
+      child: const Icon(Icons.sailing, size: 16),
     );
   }
 }

@@ -8,8 +8,8 @@ List<Boat> mockBoats = [
     emocao: 'Ansiedade',
     data: 'Hoje, 14:30',
     cor: Color(0xFFD1C4E9),
-    top: 140,
-    left: 60,
+    top: 635, // Portugal
+    left: 88,
     meuBarco: false,
   ),
   const Boat(
@@ -18,8 +18,8 @@ List<Boat> mockBoats = [
     emocao: 'Esperança',
     data: 'Ontem',
     cor: Color(0xFFFFF59D),
-    top: 260,
-    left: 220,
+    top: 550, // França
+    left: 175,
     meuBarco: false,
   ),
   const Boat(
@@ -28,8 +28,8 @@ List<Boat> mockBoats = [
     emocao: 'Melancolia',
     data: 'Há 2 dias',
     cor: Color(0xFF90CAF9),
-    top: 390,
-    left: 90,
+    top: 615, // Itália
+    left: 252,
     meuBarco: false,
   ),
   const Boat(
@@ -38,8 +38,8 @@ List<Boat> mockBoats = [
     emocao: 'Paz',
     data: 'Hoje, 10:15',
     cor: Color(0xFFA5D6A7),
-    top: 190,
-    left: 160,
+    top: 630, // Espanha
+    left: 138,
     meuBarco: true,
   ),
 ];
