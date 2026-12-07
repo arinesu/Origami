@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
 import '../models/boat.dart';
+import '../services/api_service.dart';
 import '../widgets/boat_marker.dart';
 import 'create_boat_screen.dart';
 
 class ZonaPais {
   final String nome;
-  final double leftFactor;   // Posição horizontal (0.0 a 1.0)
-  final double topFactor;    // Posição vertical (0.0 a 1.0)
-  final double widthFactor;  // Largura da box (0.0 a 1.0)
-  final double heightFactor; // Altura da box (0.0 a 1.0)
+  final double leftFactor;
+  final double topFactor;
+  final double widthFactor;
+  final double heightFactor;
 
   const ZonaPais({
     required this.nome,
@@ -33,10 +33,12 @@ class _HomeScreenState extends State<HomeScreen> {
   String? paisSelecionado;
   Timer? _timerSelecao;
 
+  List<Boat> _barcos = [];
+  bool _carregando = true;
+
   // Muda para false quando quiseres esconder os contornos de calibração
   final bool mostrarBoxesDebug = true;
 
-  // Coordenadas calibradas para o mapa_europa.jpg no ecrã
   final List<ZonaPais> zonasPaises = const [
     ZonaPais(
       nome: 'Portugal',
@@ -96,8 +98,33 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _carregarBarcos();
+  }
+
+  Future<void> _carregarBarcos() async {
+    try {
+      final barcosApi = await ApiService.obterBarcos();
+      if (!mounted) return;
+      setState(() {
+        _barcos = barcosApi;
+        _carregando = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _carregando = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+        ),
+      );
+    }
+  }
+
   void _selecionarPais(String nomePais) {
-    _timerSelecao?.cancel(); // Cancela o temporizador anterior se mudares de país
+    _timerSelecao?.cancel();
 
     setState(() {
       paisSelecionado = nomePais;
@@ -124,7 +151,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final novoBarco = await Navigator.push<Boat>(
       context,
       MaterialPageRoute<Boat>(
-        builder: (context) => const CreateBoatScreen(),
+        builder: (context) => CreateBoatScreen(
+          paisInicial: paisSelecionado,
+          barcosExistentes: _barcos,
+        ),
       ),
     );
 
@@ -132,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (novoBarco != null) {
       setState(() {
-        mockBoats.add(novoBarco);
+        _barcos.add(novoBarco);
         paisSelecionado = null;
       });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -183,7 +213,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             : (mostrarBoxesDebug
                             ? Colors.cyan.withValues(alpha: 0.20)
                             : Colors.transparent),
-                        border: (paisSelecionado == zona.nome || mostrarBoxesDebug)
+                        border:
+                        (paisSelecionado == zona.nome || mostrarBoxesDebug)
                             ? Border.all(
                           color: paisSelecionado == zona.nome
                               ? Colors.amber
@@ -217,23 +248,29 @@ class _HomeScreenState extends State<HomeScreen> {
                   backgroundColor: Colors.white24,
                   child: IconButton(
                     icon: const Icon(Icons.pets, color: Colors.white),
-                    onPressed: () {},
+                    onPressed: _carregarBarcos,
                   ),
                 ),
               ),
 
-              // 4. Barcos espalhados pelo mapa
-              for (final boat in mockBoats)
+              // 4. Indicador de carregamento inicial
+              if (_carregando)
+                const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+
+              // 5. Barcos vindos do MySQL espalhados pelo mapa
+              for (final boat in _barcos)
                 Positioned(
                   top: boat.top,
                   left: boat.left,
                   child: BoatMarker(
                     boat: boat,
-                    onAtualizar: () => setState(() {}),
+                    onAtualizar: _carregarBarcos,
                   ),
                 ),
 
-              // 5. Barra inferior (desaparece após 5 segundos)
+              // 6. Barra inferior (desaparece após 5 segundos)
               if (paisSelecionado != null)
                 Positioned(
                   bottom: 16,

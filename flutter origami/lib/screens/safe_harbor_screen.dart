@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
 import '../models/boat.dart';
+import '../models/porto_seguro.dart';
+import '../services/api_service.dart';
 import '../widgets/boat_card.dart';
 import 'boat_detail_screen.dart';
 
@@ -18,29 +19,53 @@ class SafeHarborScreen extends StatefulWidget {
 
 class _SafeHarborScreenState extends State<SafeHarborScreen> {
   int abaSelecionada = 0;
+  PortoSeguroData? _dadosPorto;
+  bool _carregando = true;
 
-  bool _estaArquivado(Boat barco) {
-    return barcosArquivados.any((b) => b.id == barco.id);
+  @override
+  void initState() {
+    super.initState();
+    _carregarPortoSeguro();
+  }
+
+  Future<void> _carregarPortoSeguro() async {
+    setState(() => _carregando = true);
+
+    try {
+      final dados = await ApiService.obterPortoSeguro();
+      if (!mounted) return;
+      setState(() {
+        _dadosPorto = dados;
+        _carregando = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _carregando = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+        ),
+      );
+    }
   }
 
   List<Boat> obterListaAtual() {
+    if (_dadosPorto == null) return [];
+
     if (abaSelecionada == 0) {
-      // Guardados / Favoritos (ignora os arquivados)
-      return barcosGuardados.where((b) => !_estaArquivado(b)).toList();
+      return _dadosPorto!.guardados;
     } else if (abaSelecionada == 1) {
-      // Meus Barcos (ignora os arquivados)
-      return mockBoats
-          .where((b) => b.meuBarco && !_estaArquivado(b))
-          .toList();
+      return _dadosPorto!.meusBarcos;
     } else {
-      // Arquivados
-      return barcosArquivados;
+      return _dadosPorto!.arquivados;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final listaApresentada = obterListaAtual();
+    final nomeExibido =
+        ApiService.utilizadorAtual?.nickname ?? widget.nickname;
 
     return Scaffold(
       backgroundColor: const Color(0xFF1A2238),
@@ -66,7 +91,7 @@ class _SafeHarborScreenState extends State<SafeHarborScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.nickname,
+                      nomeExibido,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
@@ -130,7 +155,11 @@ class _SafeHarborScreenState extends State<SafeHarborScreen> {
             ),
             const SizedBox(height: 16),
             Expanded(
-              child: listaApresentada.isEmpty
+              child: _carregando
+                  ? const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              )
+                  : listaApresentada.isEmpty
                   ? const Center(
                 child: Text(
                   'Ainda não existem barcos nesta secção.',
@@ -153,11 +182,13 @@ class _SafeHarborScreenState extends State<SafeHarborScreen> {
                       await Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>
-                              BoatDetailScreen(boat: barco),
+                          builder: (context) => BoatDetailScreen(
+                            boat: barco,
+                            estaArquivado: abaSelecionada == 2,
+                          ),
                         ),
                       );
-                      setState(() {});
+                      _carregarPortoSeguro();
                     },
                   );
                 },

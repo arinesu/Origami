@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'signup_screen.dart';
+import '../services/api_service.dart';
 import 'main_navigation.dart';
+import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -13,6 +14,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final formKey = GlobalKey<FormState>();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  bool _carregando = false;
 
   @override
   void dispose() {
@@ -21,14 +23,37 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void submeterLogin() {
-    if (formKey.currentState!.validate()) {
-      Navigator.push(
+  Future<void> submeterLogin() async {
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() => _carregando = true);
+
+    try {
+      final user = await ApiService.login(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
+
+      if (!mounted) return;
+
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const MainNavigation(nickname: 'Navegador'),
+          builder: (context) => MainNavigation(nickname: user.nickname),
         ),
       );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _carregando = false);
+      }
     }
   }
 
@@ -98,13 +123,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       backgroundColor: const Color(0xFF1A2238),
                       foregroundColor: Colors.white,
                     ),
-                    onPressed: submeterLogin,
-                    child: const Text('Set Sail'),
+                    onPressed: _carregando ? null : submeterLogin,
+                    child: _carregando
+                        ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                        : const Text('Set Sail'),
                   ),
                 ),
                 const SizedBox(height: 16),
                 TextButton(
-                  onPressed: () {
+                  onPressed: _carregando
+                      ? null
+                      : () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(

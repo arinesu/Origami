@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
 import '../models/boat.dart';
 import 'create_boat_screen.dart';
 import 'home_screen.dart';
@@ -19,6 +18,7 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int indiceAtual = 0;
+  int _contadorAtualizacoes = 0;
 
   Future<void> _abrirCriarBarco() async {
     final novoBarco = await Navigator.push<Boat>(
@@ -32,8 +32,8 @@ class _MainNavigationState extends State<MainNavigation> {
 
     if (novoBarco != null) {
       setState(() {
-        mockBoats.add(novoBarco);
-        indiceAtual = 0; // Volta automaticamente para o Oceano para ver o barco
+        _contadorAtualizacoes++;
+        indiceAtual = 0; // Volta para o Oceano e força o recarregamento da API
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('O teu barco foi lançado ao mar!')),
@@ -44,7 +44,7 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final paginas = [
-      HomeScreen(key: ValueKey(mockBoats.length)),
+      HomeScreen(key: ValueKey(_contadorAtualizacoes)),
       const SizedBox.shrink(), // Espaço reservado para o botão central
       SafeHarborScreen(nickname: widget.nickname),
     ];

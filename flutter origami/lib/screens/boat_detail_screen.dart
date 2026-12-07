@@ -1,25 +1,88 @@
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
 import '../models/boat.dart';
+import '../services/api_service.dart';
 
-class BoatDetailScreen extends StatelessWidget {
+class BoatDetailScreen extends StatefulWidget {
   final Boat boat;
+  final bool estaArquivado;
 
   const BoatDetailScreen({
     super.key,
     required this.boat,
+    this.estaArquivado = false,
   });
 
   @override
+  State<BoatDetailScreen> createState() => _BoatDetailScreenState();
+}
+
+class _BoatDetailScreenState extends State<BoatDetailScreen> {
+  bool _processando = false;
+
+  Future<void> _guardarBarco() async {
+    setState(() => _processando = true);
+
+    try {
+      await ApiService.guardarBarco(widget.boat.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Barco guardado no Porto Seguro!')),
+      );
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _processando = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
+  Future<void> _alternarArquivo() async {
+    setState(() => _processando = true);
+    final bool jaArquivado = widget.estaArquivado || widget.boat.arquivado;
+
+    try {
+      if (jaArquivado) {
+        // Desarquivar: volta a marcar arquivado = FALSE no Porto Seguro
+        await ApiService.guardarBarco(widget.boat.id);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Barco removido dos Arquivados.')),
+        );
+      } else {
+        // Arquivar: marca arquivado = TRUE no Porto Seguro
+        await ApiService.arquivarBarco(widget.boat.id);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Barco movido para os Arquivados.')),
+        );
+      }
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _processando = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bool estaArquivado =
-    barcosArquivados.any((b) => b.id == boat.id);
+    final bool jaArquivado = widget.estaArquivado || widget.boat.arquivado;
 
     return Scaffold(
       backgroundColor: const Color(0xFFFBF8F2),
       appBar: AppBar(
         backgroundColor: const Color(0xFFFBF8F2),
-        title: Text('Barco: ${boat.emocao}'),
+        title: Text('Barco: ${widget.boat.emocao}'),
       ),
       body: Center(
         child: Padding(
@@ -29,22 +92,36 @@ class BoatDetailScreen extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(16),
-                color: boat.cor,
+                decoration: BoxDecoration(
+                  color: widget.boat.cor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.sailing),
                     const SizedBox(width: 8),
                     Text(
-                      'Emoção: ${boat.emocao} • ${boat.data}',
+                      'Emoção: ${widget.boat.emocao} • ${widget.boat.data}',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
               ),
+              if (widget.boat.nicknameAutor != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Enviado por ${widget.boat.nicknameAutor}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.black54,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
               Text(
-                boat.texto,
+                widget.boat.texto,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 18,
@@ -56,59 +133,25 @@ class BoatDetailScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   ElevatedButton.icon(
-                    onPressed: () {
-                      // Se estava arquivado, tira dos arquivados e volta a guardar
-                      barcosArquivados.removeWhere((b) => b.id == boat.id);
-                      if (!barcosGuardados.any((b) => b.id == boat.id)) {
-                        barcosGuardados.add(boat);
-                      }
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Barco guardado'),
-                        ),
-                      );
-                      Navigator.pop(context);
-                    },
+                    onPressed: _processando ? null : _guardarBarco,
                     icon: const Icon(Icons.favorite_border),
                     label: const Text('Guardar'),
                   ),
                   const SizedBox(width: 12),
                   TextButton.icon(
-                    onPressed: () {
-                      if (estaArquivado) {
-                        // Desarquivar
-                        barcosArquivados.removeWhere((b) => b.id == boat.id);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Barco removido dos Arquivados.'),
-                          ),
-                        );
-                      } else {
-                        // Arquivar e remover dos guardados/favoritos
-                        barcosGuardados.removeWhere((b) => b.id == boat.id);
-                        barcosArquivados.add(boat);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Barco movido para os Arquivados.'),
-                          ),
-                        );
-                      }
-                      Navigator.pop(context);
-                    },
+                    onPressed: _processando ? null : _alternarArquivo,
                     icon: Icon(
-                      estaArquivado
+                      jaArquivado
                           ? Icons.unarchive_outlined
                           : Icons.archive_outlined,
                     ),
-                    label: Text(estaArquivado ? 'Desarquivar' : 'Arquivar'),
+                    label: Text(jaArquivado ? 'Desarquivar' : 'Arquivar'),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
               TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+                onPressed: _processando ? null : () => Navigator.pop(context),
                 child: const Text('Devolver ao Mar (Voltar)'),
               ),
             ],

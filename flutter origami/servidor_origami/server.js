@@ -24,11 +24,9 @@ db.connect((err) => {
   console.log('Ligado à base de dados MySQL (origami_db) com sucesso!');
 });
 
-// ==========================================
-// ROTAS DA API ORIGAMI
-// ==========================================
+//API
 
-// 1. Criar User (Sign Up)
+//Sign Up
 app.post('/api/registo', (req, res) => {
   const { email, password, nickname } = req.body;
   const query = 'INSERT INTO utilizadores (email, password, nickname) VALUES (?, ?, ?)';
@@ -70,7 +68,7 @@ app.post('/api/login', (req, res) => {
   });
 });
 
-// 3. Criar Barco (Lançar ao mar)
+//Lançar ao mar
 app.post('/api/barcos', (req, res) => {
   const { autor_id, texto, tag_emocao, cor, posicao_top, posicao_left } = req.body;
   const query = `
@@ -90,7 +88,7 @@ app.post('/api/barcos', (req, res) => {
   });
 });
 
-// 4. Ler todos os Barcos (Oceano Global)
+//Oceano Global(todos os barcos)
 app.get('/api/barcos', (req, res) => {
   const query = `
     SELECT b.*, u.nickname 
@@ -107,7 +105,7 @@ app.get('/api/barcos', (req, res) => {
   });
 });
 
-// 5. Guardar Barco no Porto Seguro (Favoritos/Guardados)
+//Favoritos/Guardados
 app.post('/api/barcos/guardar', (req, res) => {
   const { utilizador_id, barco_id } = req.body;
   const query = `
@@ -125,7 +123,7 @@ app.post('/api/barcos/guardar', (req, res) => {
   });
 });
 
-// 6. Arquivar Barco (Move para Arquivados e remove dos Guardados)
+//arquivar Barco
 app.put('/api/barcos/arquivar', (req, res) => {
   const { utilizador_id, barco_id } = req.body;
   const query = `
@@ -234,9 +232,8 @@ app.get('/api/porto-seguro/:utilizador_id', (req, res) => {
   });
 });
 
-// ==========================================
 // INICIAR SERVIDOR
-// ==========================================
+
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`Servidor Origami a correr perfeitamente na porta ${PORT}`);
