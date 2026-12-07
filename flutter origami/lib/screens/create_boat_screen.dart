@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import '../data/mock_data.dart';
 import '../models/boat.dart';
+import '../services/api_service.dart';
 import '../widgets/boat_marker.dart';
 
 enum PassoCriacao {
@@ -23,8 +23,13 @@ class OpcaoEmocao {
 
 class CreateBoatScreen extends StatefulWidget {
   final String? paisInicial;
+  final List<Boat> barcosExistentes;
 
-  const CreateBoatScreen({super.key, this.paisInicial});
+  const CreateBoatScreen({
+    super.key,
+    this.paisInicial,
+    this.barcosExistentes = const [],
+  });
 
   @override
   State<CreateBoatScreen> createState() => _CreateBoatScreenState();
@@ -38,13 +43,14 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
   int _indiceEmocaoSelecionada = 3; // Calm por defeito
   int _indicePaisSelecionado = 0;
 
-  // Cores do cartão de papel
+  List<Boat> _barcosNoMapa = [];
+  bool _aEnviar = false;
+
   static const Color _azulMarinho = Color(0xFF00064C);
   static const Color _azulPlaceholder = Color(0x6600064C);
   static const Color _fundoBotao = Color(0x5E00064C);
   static const Color _textoBotao = Color(0xD3FFF7EE);
 
-  // As 9 emoções do ecrã "set the tone"
   final List<OpcaoEmocao> _emocoes = const [
     OpcaoEmocao('Nostalgia', 'Nostalgia', Color(0xFFC88A65)),
     OpcaoEmocao('Healing', 'Cura', Color(0xFFA8BD88)),
@@ -57,7 +63,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     OpcaoEmocao('Anxiety', 'Ansiedade', Color(0xFF8E7A93)),
   ];
 
-  // Proporções idênticas às boxes do HomeScreen (leftFactor, topFactor, widthFactor, heightFactor)
   final Map<String, Rect> _limitesPaisesFatores = const {
     'Portugal': Rect.fromLTWH(0.20, 0.79, 0.09, 0.11),
     'Spain': Rect.fromLTWH(0.29, 0.76, 0.20, 0.15),
@@ -69,15 +74,51 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     'Sweden': Rect.fromLTWH(0.69, 0.33, 0.16, 0.20),
   };
 
-  // Zonas de mar aberto em proporções (0.0 a 1.0)
   final List<Rect> _zonasMarFatores = const [
-    Rect.fromLTWH(0.06, 0.14, 0.55, 0.16), // Atlântico Norte / Norwegian Sea
-    Rect.fromLTWH(0.20, 0.30, 0.30, 0.18), // Norwegian Basin
-    Rect.fromLTWH(0.04, 0.54, 0.14, 0.34), // Atlântico (oeste de FR/ES/PT)
-    Rect.fromLTWH(0.49, 0.80, 0.09, 0.07), // Mar Mediterrâneo
+    Rect.fromLTWH(0.06, 0.14, 0.55, 0.16),
+    Rect.fromLTWH(0.20, 0.30, 0.30, 0.18),
+    Rect.fromLTWH(0.04, 0.54, 0.14, 0.34),
+    Rect.fromLTWH(0.49, 0.80, 0.09, 0.07),
   ];
 
   List<String> get _listaPaises => _limitesPaisesFatores.keys.toList();
+
+  @override
+  void initState() {
+    super.initState();
+    _barcosNoMapa = List<Boat>.from(widget.barcosExistentes);
+
+    if (_barcosNoMapa.isEmpty) {
+      _carregarBarcosExistentes();
+    }
+
+    if (widget.paisInicial != null) {
+      const mapaPtParaEn = {
+        'Portugal': 'Portugal',
+        'Espanha': 'Spain',
+        'França': 'France',
+        'Itália': 'Italy',
+        'Inglaterra': 'England',
+        'Alemanha': 'Germany',
+        'Noruega': 'Norway',
+        'Suécia': 'Sweden',
+      };
+      final nomeEn = mapaPtParaEn[widget.paisInicial] ?? widget.paisInicial;
+      final idx = _listaPaises.indexOf(nomeEn!);
+      if (idx != -1) _indicePaisSelecionado = idx;
+    }
+  }
+
+  Future<void> _carregarBarcosExistentes() async {
+    try {
+      final barcos = await ApiService.obterBarcos();
+      if (mounted) {
+        setState(() => _barcosNoMapa = barcos);
+      }
+    } catch (_) {
+      // Se falhar silenciosamente, usa lista vazia sem bloquear a criação
+    }
+  }
 
   Rect _converterParaPixels(
       Rect fatores, double larguraMapa, double alturaMapa) {
@@ -101,7 +142,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     final double maxY = max(minY, areaPais.bottom - tamanhoBarco - margemBorda);
 
     bool estaLivre(Offset candidato) {
-      for (final barco in mockBoats) {
+      for (final barco in _barcosNoMapa) {
         final distancia = (Offset(barco.left, barco.top) - candidato).distance;
         if (distancia < distanciaMinima) {
           return false;
@@ -128,7 +169,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
         final candidato = Offset(x, y);
         double menorDistAoVizinho = double.infinity;
 
-        for (final barco in mockBoats) {
+        for (final barco in _barcosNoMapa) {
           final d = (Offset(barco.left, barco.top) - candidato).distance;
           if (d < menorDistAoVizinho) menorDistAoVizinho = d;
         }
@@ -143,12 +184,15 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     return melhorPosicao;
   }
 
-  void _lancarBarco({
+  Future<void> _lancarBarco({
     required bool aleatorio,
     required double larguraMapa,
     required double alturaMapa,
-  }) {
+  }) async {
+    if (_aEnviar) return;
+
     final random = Random();
+    final passoAnterior = _passoAtual;
 
     final Rect fatoresDestino = aleatorio
         ? _zonasMarFatores[random.nextInt(_zonasMarFatores.length)]
@@ -159,45 +203,37 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     final posicaoLivre = _calcularPosicaoLivre(areaDestinoPixels);
     final emocao = _emocoes[_indiceEmocaoSelecionada];
 
-    final novoBarco = Boat(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      texto: _textoController.text.trim(),
-      emocao: emocao.nomePt,
-      data: 'Agora mesmo',
-      cor: emocao.cor,
-      top: posicaoLivre.dy,
-      left: posicaoLivre.dx,
-      meuBarco: true,
-    );
-
     setState(() {
+      _aEnviar = true;
       _passoAtual = PassoCriacao.zarpar;
     });
 
-    Future.delayed(const Duration(seconds: 2), () {
+    try {
+      final novoBarco = await ApiService.criarBarco(
+        texto: _textoController.text.trim(),
+        emocao: emocao.nomePt,
+        cor: emocao.cor,
+        top: posicaoLivre.dy,
+        left: posicaoLivre.dx,
+      );
+
+      await Future.delayed(const Duration(seconds: 2));
+
       if (mounted) {
         Navigator.pop(context, novoBarco);
       }
-    });
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.paisInicial != null) {
-      const mapaPtParaEn = {
-        'Portugal': 'Portugal',
-        'Espanha': 'Spain',
-        'França': 'France',
-        'Itália': 'Italy',
-        'Inglaterra': 'England',
-        'Alemanha': 'Germany',
-        'Noruega': 'Norway',
-        'Suécia': 'Sweden',
-      };
-      final nomeEn = mapaPtParaEn[widget.paisInicial] ?? widget.paisInicial;
-      final idx = _listaPaises.indexOf(nomeEn!);
-      if (idx != -1) _indicePaisSelecionado = idx;
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _aEnviar = false;
+        _passoAtual = passoAnterior;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
     }
   }
 
@@ -283,7 +319,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
 
             return Stack(
               children: [
-                // 1. Mesmo mapa e alinhamento do HomeScreen
                 Positioned.fill(
                   child: ClipRect(
                     child: Transform.scale(
@@ -296,9 +331,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
                     ),
                   ),
                 ),
-
-                // 2. Barcos existentes visíveis no mapa por trás do cartão
-                for (final boat in mockBoats)
+                for (final boat in _barcosNoMapa)
                   Positioned(
                     top: boat.top,
                     left: boat.left,
@@ -309,8 +342,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
                       ),
                     ),
                   ),
-
-                // 3. Mesmo espírito guia do HomeScreen
                 Positioned(
                   top: 50,
                   left: 20,
@@ -322,8 +353,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
                     ),
                   ),
                 ),
-
-                // 4. Cartão Central
                 Center(
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
@@ -356,7 +385,6 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
             );
           },
         ),
-        // 5. Barra inferior com a mesma estética da app principal
         bottomNavigationBar: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           backgroundColor: const Color(0xFF121829),

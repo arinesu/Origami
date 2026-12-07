@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/api_service.dart';
 import 'main_navigation.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -16,6 +17,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   bool mostrarPassword = false;
   bool filtroProtecaoAtivo = true;
+  bool _carregando = false;
 
   @override
   void dispose() {
@@ -25,15 +27,39 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  void submeterRegisto() {
-    if (formKey.currentState!.validate()) {
-      final nome = nicknameController.text.trim();
-      Navigator.push(
+  Future<void> submeterRegisto() async {
+    if (!formKey.currentState!.validate()) return;
+
+    setState(() => _carregando = true);
+
+    try {
+      final user = await ApiService.registar(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+        nickname: nicknameController.text.trim(),
+      );
+
+      if (!mounted) return;
+
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (context) => MainNavigation(nickname: nome),
+          builder: (context) => MainNavigation(nickname: user.nickname),
+        ),
+            (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red.shade700,
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() => _carregando = false);
+      }
     }
   }
 
@@ -46,7 +72,7 @@ class _SignupScreenState extends State<SignupScreen> {
         title: const Text('Sign Up'),
       ),
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Form(
             key: formKey,
@@ -99,7 +125,9 @@ class _SignupScreenState extends State<SignupScreen> {
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        mostrarPassword ? Icons.visibility : Icons.visibility_off,
+                        mostrarPassword
+                            ? Icons.visibility
+                            : Icons.visibility_off,
                       ),
                       onPressed: () {
                         setState(() {
@@ -109,8 +137,8 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                   ),
                   validator: (value) {
-                    if (value == null || value.trim().length < 8) {
-                      return 'A password deve ter pelo menos 8 caracteres.';
+                    if (value == null || value.trim().length < 6) {
+                      return 'A password deve ter pelo menos 6 caracteres.';
                     }
                     return null;
                   },
@@ -137,13 +165,24 @@ class _SignupScreenState extends State<SignupScreen> {
                       backgroundColor: const Color(0xFF1A2238),
                       foregroundColor: Colors.white,
                     ),
-                    onPressed: submeterRegisto,
-                    child: const Text('Embark'),
+                    onPressed: _carregando ? null : submeterRegisto,
+                    child: _carregando
+                        ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                        : const Text('Embark'),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextButton(
-                  onPressed: () {
+                  onPressed: _carregando
+                      ? null
+                      : () {
                     Navigator.pop(context);
                   },
                   child: const Text('Already have an account? Log in'),
