@@ -81,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Please sign in to continue',
+                  'Inicia sessão para continuar',
                   style: TextStyle(fontSize: 14, color: Colors.black54),
                 ),
                 const SizedBox(height: 24),
@@ -133,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: Colors.white,
                       ),
                     )
-                        : const Text('Set Sail'),
+                        : const Text('Zarpar'),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -148,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     );
                   },
-                  child: const Text("Don't have an account? Sign up"),
+                  child: const Text('Não tens conta? Criar conta'),
                 ),
               ],
             ),

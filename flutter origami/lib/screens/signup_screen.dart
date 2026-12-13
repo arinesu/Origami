@@ -69,7 +69,7 @@ class _SignupScreenState extends State<SignupScreen> {
       backgroundColor: const Color(0xFFFBF8F2),
       appBar: AppBar(
         backgroundColor: const Color(0xFFFBF8F2),
-        title: const Text('Sign Up'),
+        title: const Text('Criar Conta'),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -80,7 +80,7 @@ class _SignupScreenState extends State<SignupScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Text(
-                  'Find your safe harbor.',
+                  'Encontra o teu porto seguro.',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -91,7 +91,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 TextFormField(
                   controller: nicknameController,
                   decoration: const InputDecoration(
-                    labelText: 'Nickname (Navigator Name)',
+                    labelText: 'Nickname (Nome de Navegador)',
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -175,7 +175,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         color: Colors.white,
                       ),
                     )
-                        : const Text('Embark'),
+                        : const Text('Zarpar'),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -185,7 +185,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       : () {
                     Navigator.pop(context);
                   },
-                  child: const Text('Already have an account? Log in'),
+                  child: const Text('Já tens conta? Iniciar sessão'),
                 ),
               ],
             ),
