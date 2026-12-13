@@ -5,12 +5,12 @@ import '../services/api_service.dart';
 import '../widgets/boat_marker.dart';
 
 enum PassoCriacao {
-  escrever,        // 1. write a new boat
-  escolherEmocao,  // 2. set the tone
-  escolherDestino, // 3. choose the destination
-  escolherPais,    // 4. select a country
-  perderProgresso, // 5. lose progress
-  zarpar,          // 6. set sail
+  escrever,        // 1. escrever um novo barco
+  escolherEmocao,  // 2. definir a emoção
+  escolherDestino, // 3. escolher o destino
+  escolherPais,    // 4. selecionar um país
+  perderProgresso, // 5. perder progresso
+  zarpar,          // 6. zarpar
 }
 
 class OpcaoEmocao {
@@ -40,7 +40,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
   PassoCriacao _passoAnterior = PassoCriacao.escrever;
 
   final TextEditingController _textoController = TextEditingController();
-  int _indiceEmocaoSelecionada = 3; // Calm por defeito
+  int _indiceEmocaoSelecionada = 3; // Calma por defeito
   int _indicePaisSelecionado = 0;
 
   List<Boat> _barcosNoMapa = [];
@@ -63,6 +63,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     OpcaoEmocao('Anxiety', 'Ansiedade', Color(0xFF8E7A93)),
   ];
 
+  // Chaves mantidas para corresponder aos limites/API existentes
   final Map<String, Rect> _limitesPaisesFatores = const {
     'Portugal': Rect.fromLTWH(0.20, 0.79, 0.09, 0.11),
     'Spain': Rect.fromLTWH(0.29, 0.76, 0.20, 0.15),
@@ -72,6 +73,17 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
     'Germany': Rect.fromLTWH(0.57, 0.55, 0.18, 0.125),
     'Norway': Rect.fromLTWH(0.53, 0.36, 0.16, 0.15),
     'Sweden': Rect.fromLTWH(0.69, 0.33, 0.16, 0.20),
+  };
+
+  static const Map<String, String> _nomesPaisesPt = {
+    'Portugal': 'Portugal',
+    'Spain': 'Espanha',
+    'France': 'França',
+    'Italy': 'Itália',
+    'England': 'Inglaterra',
+    'Germany': 'Alemanha',
+    'Norway': 'Noruega',
+    'Sweden': 'Suécia',
   };
 
   final List<Rect> _zonasMarFatores = const [
@@ -103,8 +115,8 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
         'Noruega': 'Norway',
         'Suécia': 'Sweden',
       };
-      final nomeEn = mapaPtParaEn[widget.paisInicial] ?? widget.paisInicial;
-      final idx = _listaPaises.indexOf(nomeEn!);
+      final nomeChave = mapaPtParaEn[widget.paisInicial] ?? widget.paisInicial;
+      final idx = _listaPaises.indexOf(nomeChave!);
       if (idx != -1) _indicePaisSelecionado = idx;
     }
   }
@@ -435,7 +447,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
         return Column(
           children: [
             Text(
-              'Fold your\nthoughts into\nthis paper...',
+              'Dobra os teus\npensamentos\nneste papel...',
               textAlign: TextAlign.center,
               style: _estiloCourier(size: 18, color: _azulPlaceholder),
             ),
@@ -449,7 +461,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
                 cursorColor: _azulMarinho,
                 decoration: const InputDecoration(
                   border: InputBorder.none,
-                  hintText: 'Write here...',
+                  hintText: 'Escreve aqui...',
                   hintStyle: TextStyle(
                     fontFamily: 'Courier Prime',
                     color: _azulPlaceholder,
@@ -459,7 +471,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
             ),
             const SizedBox(height: 12),
             _botaoPilula(
-              texto: 'Fold',
+              texto: 'Dobrar',
               largura: 175,
               onTap: () {
                 if (_textoController.text.trim().isEmpty) {
@@ -480,7 +492,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
         return Column(
           children: [
             Text(
-              "What's the\nemotion behind\nthis?",
+              'Qual é a\nemoção por trás\ndisto?',
               textAlign: TextAlign.center,
               style: _estiloCourier(size: 17, color: _azulPlaceholder),
             ),
@@ -508,7 +520,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
                             : null,
                       ),
                       child: Text(
-                        emocao.nomeEn,
+                        emocao.nomePt,
                         style: _estiloCourier(
                           size: 14,
                           color: _textoBotao,
@@ -523,7 +535,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
             ),
             const SizedBox(height: 12),
             _botaoPilula(
-              texto: 'Pick a Path',
+              texto: 'Escolher Rumo',
               onTap: () =>
                   setState(() => _passoAtual = PassoCriacao.escolherDestino),
             ),
@@ -535,18 +547,18 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             Text(
-              'Where should it\ngo?',
+              'Para onde deve\nir?',
               textAlign: TextAlign.center,
               style: _estiloCourier(size: 18, color: _azulPlaceholder),
             ),
             _botaoPilula(
-              texto: 'Chart a Course',
+              texto: 'Traçar Rota',
               largura: 210,
               onTap: () =>
                   setState(() => _passoAtual = PassoCriacao.escolherPais),
             ),
             _botaoPilula(
-              texto: 'Let It Drift',
+              texto: 'Deixar à Deriva',
               largura: 210,
               onTap: () => _lancarBarco(
                 aleatorio: true,
@@ -561,7 +573,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
         return Column(
           children: [
             Text(
-              'Select your\ndestination:',
+              'Seleciona o teu\ndestino:',
               textAlign: TextAlign.center,
               style: _estiloCourier(size: 18, color: _azulPlaceholder),
             ),
@@ -585,10 +597,12 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
                   childDelegate: ListWheelChildBuilderDelegate(
                     childCount: _listaPaises.length,
                     builder: (context, index) {
+                      final chavePais = _listaPaises[index];
+                      final nomePt = _nomesPaisesPt[chavePais] ?? chavePais;
                       final selecionado = index == _indicePaisSelecionado;
                       return Center(
                         child: Text(
-                          _listaPaises[index],
+                          nomePt,
                           style: _estiloCourier(
                             size: selecionado ? 18 : 15,
                             color: selecionado
@@ -607,7 +621,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
             ),
             const SizedBox(height: 20),
             _botaoPilula(
-              texto: 'Set Sail',
+              texto: 'Zarpar',
               largura: 175,
               onTap: () => _lancarBarco(
                 aleatorio: false,
@@ -623,17 +637,17 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             Text(
-              'Are you sure\nyou want to\nlose your\nprogress?',
+              'Tens a certeza\nde que queres\nperder o teu\nprogresso?',
               textAlign: TextAlign.center,
               style: _estiloCourier(size: 17, color: _azulPlaceholder),
             ),
             _botaoPilula(
-              texto: 'No',
+              texto: 'Não',
               largura: 175,
               onTap: () => setState(() => _passoAtual = _passoAnterior),
             ),
             _botaoPilula(
-              texto: 'Yes',
+              texto: 'Sim',
               largura: 175,
               onTap: () => Navigator.pop(context),
             ),
@@ -643,7 +657,7 @@ class _CreateBoatScreenState extends State<CreateBoatScreen> {
       case PassoCriacao.zarpar:
         return Center(
           child: Text(
-            'Your boat\nis now\ndrifting...',
+            'O teu barco\nestá agora\nà deriva...',
             textAlign: TextAlign.center,
             style: _estiloCourier(size: 19, color: Colors.white),
           ),

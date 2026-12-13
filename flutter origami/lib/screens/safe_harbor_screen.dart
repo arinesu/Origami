@@ -108,48 +108,71 @@ class _SafeHarborScreenState extends State<SafeHarborScreen> {
             ),
             const SizedBox(height: 16),
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: abaSelecionada == 0
-                        ? Colors.amber.shade200
-                        : const Color(0xFF283350),
-                    foregroundColor:
-                    abaSelecionada == 0 ? Colors.black : Colors.white,
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      backgroundColor: abaSelecionada == 0
+                          ? Colors.amber.shade200
+                          : const Color(0xFF283350),
+                      foregroundColor:
+                      abaSelecionada == 0 ? Colors.black : Colors.white,
+                    ),
+                    onPressed: () {
+                      setState(() => abaSelecionada = 0);
+                    },
+                    child: const Text(
+                      'Guardados',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  onPressed: () {
-                    setState(() => abaSelecionada = 0);
-                  },
-                  child: const Text('Guardados'),
                 ),
                 const SizedBox(width: 8),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: abaSelecionada == 1
-                        ? Colors.amber.shade200
-                        : const Color(0xFF283350),
-                    foregroundColor:
-                    abaSelecionada == 1 ? Colors.black : Colors.white,
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      backgroundColor: abaSelecionada == 1
+                          ? Colors.amber.shade200
+                          : const Color(0xFF283350),
+                      foregroundColor:
+                      abaSelecionada == 1 ? Colors.black : Colors.white,
+                    ),
+                    onPressed: () {
+                      setState(() => abaSelecionada = 1);
+                    },
+                    child: const Text(
+                      'Meus Barcos',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  onPressed: () {
-                    setState(() => abaSelecionada = 1);
-                  },
-                  child: const Text('Meus Barcos'),
                 ),
                 const SizedBox(width: 8),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: abaSelecionada == 2
-                        ? Colors.amber.shade200
-                        : const Color(0xFF283350),
-                    foregroundColor:
-                    abaSelecionada == 2 ? Colors.black : Colors.white,
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      backgroundColor: abaSelecionada == 2
+                          ? Colors.amber.shade200
+                          : const Color(0xFF283350),
+                      foregroundColor:
+                      abaSelecionada == 2 ? Colors.black : Colors.white,
+                    ),
+                    onPressed: () {
+                      setState(() => abaSelecionada = 2);
+                    },
+                    child: const Text(
+                      'Arquivados',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  onPressed: () {
-                    setState(() => abaSelecionada = 2);
-                  },
-                  child: const Text('Arquivados'),
                 ),
               ],
             ),
