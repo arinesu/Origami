@@ -308,20 +308,31 @@ Entidade de associação que regista quais os barcos de outros utilizadores que 
 A aplicação utilizada foi o Figma: https://www.figma.com/design/seNrJHOzt4dWOITqPvN1X8/Origami?node-id=0-1&t=wHxSNIL6NEsNgkDa-1
 
 
-# Planeamento (Gráfico de Gantt):
+# Planeamento e Calendarização Final (Gráfico de Gantt)
 
-| Fase do Projeto | Tarefas Principais | Início Estimado | Fim Estimado |
+| Fase do Projeto | Tarefas Principais | Início | Fim |
 | :--- | :--- | :--- | :--- |
 | **1. Iniciação e Planeamento** | Definição da ideia, Project Charter, WBS, Requisitos e Relatório Inicial | 16 Setembro 2026 | 02 Outubro 2026 |
-| **2. Design e UX/UI** | Estudo de UI, texturas (papel/glassmorphism), Mockups no Figma e Protótipo | 03 Outubro 2026 | 20 Novembro 2026 |
-| **3. Arquitetura e Dados** | Modelo de domínio, configuração do MySQL e estrutura da Base de Dados | 21 Novembro 2026 | 13 Dezembro 2026 |
-| **4. Programação (Frontend/Backend)**| Código Mobile em Flutter/Dart, Backend em Node.js e integração via API REST | 14 Dezembro 2026 | 29 Dezembro 2026 |
-| **5. Testes e Afinações** | Execução dos guiões de teste, correção de bugs e testes de usabilidade | 30 Dezembro 2026 | 05 Janeiro 2027 |
-| **6. Entregáveis Finais** | Criação do vídeo promocional, edição do poster e preparação da apresentação | 06 Janeiro 2027 | 12 Janeiro 2027 |
+| **2. Design e UX/UI** | Estudo de UI, texturas (papel/glassmorphism), Mockups no Figma e Protótipo | 03 Outubro 2026 | 25 Outubro 2026 |
+| **3. Arquitetura e Dados** | Modelo de domínio, configuração do MySQL e scripts (`create`, `populate`, `queries`) | 26 Outubro 2026 | 06 Novembro 2026 |
+| **4. Programação (Frontend/Backend)** | Código Mobile em Flutter/Dart, Backend em Node.js e integração via API REST | 07 Novembro 2026 | 04 Dezembro 2026 |
+| **5. Testes e Afinações** | Execução dos guiões de teste, correção de bugs e testes de usabilidade | 05 Dezembro 2026 | 08 Dezembro 2026 |
+| **6. Entregáveis Finais** | Criação do vídeo promocional, edição do poster, memória documental e relatório final | 09 Dezembro 2026 | 11 Dezembro 2026 |
 
 
-# Conclusão e Objetivos a Atingir
-- O presente documento estabelece as bases arquitetónicas e conceptuais da aplicação Origami. Como objetivos de execução a atingir até ao final do semestre, a equipa compromete-se a entregar um protótipo plenamente funcional desenvolvido em Flutter, suportado por uma arquitetura REST (Node.js) e uma base de dados relacional (MySQL). A principal prioridade de desenvolvimento será a correta implementação do algoritmo de dispersão (Monte Carlo) no mapa interativo, assegurando que o fluxo principal da aplicação — desde o check-in diário de humor até ao lançamento e recolha anónima de mensagens na base de dados — decorre sem falhas, validando a fiabilidade da estrutura cliente-servidor proposta.
+# Auto-Avaliação da Implementação
+
+### Cumprimento face à Proposta Inicial
+A arquitetura central definida na 1.ª Proposta foi integralmente concretizada: uma aplicação móvel desenvolvida em Flutter/Dart segundo o padrão MVC, comunicando via REST (JSON) com um servidor Node.js/Express ligado a uma base de dados relacional MySQL (`origami_db`), assegurando o anonimato total sem mensagens diretas nem métricas de popularidade.
+
+### Funcionalidades Adicionadas ou Melhoradas (Além da Proposta Inicial)
+* **Algoritmo de Dispersão sem Sobreposição (Monte Carlo):** No `CreateBoatScreen`, implementou-se amostragem estocástica de até 150 pontos candidatos dentro das fronteiras proporcionais do país ou zona marítima escolhida, validando a distância euclidiana mínima face aos barcos existentes para evitar colisões visuais no mapa.
+* **Sistema de Arquivo Exclusivo (`arquivado`):** Adicionou-se o estado booleano `arquivado` na tabela `porto_seguro`, permitindo ocultar barcos das listas ativas (*Guardados* e *Meus Barcos*) e geri-los separadamente na aba *Arquivados*, com suporte a desarquivamento.
+* **Modal de Proteção Emocional (*Grief Modal*):** Implementou-se um cartão de confirmação prévia sempre que o utilizador toca num barco, revelando a emoção antes da leitura do texto completo (respondendo diretamente às dores das personas *Alex* e *Tiago*).
+
+### Funcionalidades Não Implementadas ou Ajustadas e Justificação
+* **Ecrã Dedicado de Check-in Diário com Animação do Espírito Guia:** Embora a tabela `registos_humor` esteja modelada e povoada na base de dados e o ícone do Espírito Guia esteja presente no topo do mapa, o fluxo completo de submissão diária de humor não foi exposto num modal dedicado na interface final, de modo a priorizar a estabilidade da sincronização REST do fluxo *core* (criação, leitura, recolha e arquivo de barcos).
+* **Envio de Reações ("Send Love") e Layout Masonry:** Na interface do *Porto Seguro*, optou-se por uma grelha uniforme de 2 colunas (`GridView`) dividida em 3 separadores (*Guardados*, *Meus Barcos*, *Arquivados*) em vez de uma grelha assimétrica (*masonry*), garantindo melhor legibilidade e consistência visual em ecrãs móveis de diferentes dimensões.
 
 
 # Bibliografia
@@ -440,7 +451,7 @@ Os guiões da Origami dividem-se em dois fluxos complementares (o momento de cat
 
 5. **Conforto:** Em vez de dar um "Like", envia um símbolo de conforto ("Send Love") que chega anonimamente ao autor do barco, ou decide gravar essa mensagem no seu "Porto Seguro" para ler mais tarde.
 
-### 3. Esboço do Diagrama de Classes (Modelo Conceptual)
+### 3. Diagrama de Classes 
 
 O modelo conceptual foca-se nas entidades principais do sistema Origami e nas relações estabelecidas entre elas na base de dados.
 
@@ -449,152 +460,281 @@ O modelo conceptual foca-se nas entidades principais do sistema Origami e nas re
 * **Utilizador (1) ── (N) Registos de Humor:** Um utilizador pode fazer vários check-ins diários do seu estado de espírito ao longo do tempo.
 * **Utilizador (N) ── (M) Barcos (Porto Seguro):** Vários utilizadores podem guardar vários barcos criados por outras pessoas. Sendo uma relação de muitos-para-muitos, esta origina a entidade associativa "Porto Seguro".
 
-*(Diagrama Conceptual das Entidades e Relações)*
+### Versão Atualizada do Diagrama de Classes
 
 ```mermaid
 classDiagram
-    direction LR
-    class Utilizador {
-        +id_utilizador
-        +email
-        +nickname
-    }
-    class Barco {
-        +id_barco
-        +texto
-        +tag_emocao
-        +cor
-    }
-    class Registo_Humor {
-        +id_registo
-        +estado_espirito
-    }
-    class Porto_Seguro {
-        <<Entidade Associativa>>
-        +utilizador_id
-        +barco_id
+    class User {
+        +int idUtilizador
+        +String email
+        +String nickname
+        +int? avatarId
+        +String? dataCriacao
+        +fromJson(Map) User
+        +toJson() Map
     }
 
-    Utilizador "1" --> "*" Barco : lança (autor_id)
-    Utilizador "1" --> "*" Registo_Humor : regista check-in
-    Utilizador "1" --> "*" Porto_Seguro : guarda
-    Barco "1" --> "*" Porto_Seguro : é guardado em
+    class Boat {
+        +String id
+        +String texto
+        +String emocao
+        +String data
+        +Color cor
+        +double top
+        +double left
+        +bool meuBarco
+        +int? autorId
+        +String? nicknameAutor
+        +bool arquivado
+        +fromJson(Map) Boat
+        +toJson(int autorId) Map
+    }
+
+    class RegistoHumor {
+        +int? idRegisto
+        +String estadoEspirito
+        +String dataRegisto
+        +int utilizadorId
+        +fromJson(Map) RegistoHumor
+        +toJson() Map
+    }
+
+    class PortoSeguroData {
+        +List~Boat~ guardados
+        +List~Boat~ meusBarcos
+        +List~Boat~ arquivados
+        +fromJson(Map) PortoSeguroData
+    }
+
+    class ApiService {
+        +String baseUrl
+        +User? utilizadorAtual
+        +registar(email, password, nickname) Future~User~
+        +login(email, password) Future~User~
+        +obterBarcos() Future~List~Boat~~
+        +criarBarco(texto, emocao, cor, top, left) Future~Boat~
+        +guardarBarco(barcoId) Future~void~
+        +arquivarBarco(barcoId) Future~void~
+        +obterPortoSeguro() Future~PortoSeguroData~
+    }
+
+    User "1" --> "0..*" Boat : cria (autorId)
+    User "1" --> "0..*" RegistoHumor : regista
+    User "1" --> "1" PortoSeguroData : possui
+    PortoSeguroData "1" o-- "0..*" Boat : organiza
+    ApiService ..> User : autentica
+    ApiService ..> Boat : cria / lista
+    ApiService ..> PortoSeguroData : gere guardados e arquivo
 ```
 
+### 4. Versão Atualizada da Documentação REST
 
-### 4. Primeira Versão da Documentação REST
+A comunicação entre a aplicação móvel (Flutter) e o servidor (Node.js/Express) é assegurada por uma API RESTful em JSON na porta `3000`.
 
-A comunicação entre a aplicação móvel (front-end em Flutter) e o servidor (back-end em Node.js/Express) é assegurada por uma API RESTful. Todos os pedidos e respostas utilizam o formato JSON. 
+#### 4.1. Registar Utilizador
+* **Title:** Registar Utilizador
+* **URL:** `/api/registo`
+* **Method:** `POST`
+* **URL Params:** None
+* **Data Params:** `{ "email": "string", "password": "string", "nickname": "string" }`
+* **Success Response:**
+  * **Code:** `201 CREATED`
+  * **Content:** `{ "mensagem": "Utilizador registado com sucesso!", "id_utilizador": 4 }`
+* **Error Response:**
+  * **Code:** `409 CONFLICT` — `{ "erro": "Este email já está registado." }`
+  * **Code:** `500 INTERNAL SERVER ERROR` — `{ "erro": "Erro interno ao registar utilizador." }`
+* **Sample Call:**
+  ```bash
+  curl -X POST http://localhost:3000/api/registo -H "Content-Type: application/json" -d '{"email":"ines@ua.pt","password":"123456","nickname":"NavegadoraInes"}'
+  ```
 
-Abaixo encontram-se documentados os *endpoints* desenvolvidos para esta versão alfa do protótipo:
+#### 4.2. Autenticar Utilizador (Login)
+* **Title:** Login de Utilizador
+* **URL:** `/api/login`
+* **Method:** `POST`
+* **URL Params:** None
+* **Data Params:** `{ "email": "string", "password": "string" }`
+* **Success Response:**
+  * **Code:** `200 OK`
+  * **Content:** `{ "mensagem": "Login com sucesso!", "utilizador": { "id_utilizador": 1, "email": "joao.monge@ua.pt", "nickname": "NavegadorSolitario" } }`
+* **Error Response:**
+  * **Code:** `401 UNAUTHORIZED` — `{ "erro": "Email ou password incorretos." }`
+* **Sample Call:**
+  ```bash
+  curl -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"email":"joao.monge@ua.pt","password":"hashpass1"}'
+  ```
 
-#### 4.1. Autenticação e Registo
+#### 4.3. Criar / Lançar Barco
+* **Title:** Lançar Novo Barco
+* **URL:** `/api/barcos`
+* **Method:** `POST`
+* **URL Params:** None
+* **Data Params:** `{ "autor_id": integer, "texto": "string", "tag_emocao": "string", "cor": "string", "posicao_top": float, "posicao_left": float }`
+* **Success Response:**
+  * **Code:** `201 CREATED`
+  * **Content:** `{ "mensagem": "O teu barco foi lançado ao mar!", "id_barco": 5 }`
+* **Error Response:**
+  * **Code:** `500 INTERNAL SERVER ERROR` — `{ "erro": "Erro ao guardar o teu barco." }`
+* **Sample Call:**
+  ```bash
+  curl -X POST http://localhost:3000/api/barcos -H "Content-Type: application/json" -d '{"autor_id":1,"texto":"Mensagem de calma","tag_emocao":"Calma","cor":"#93BCC4","posicao_top":635.0,"posicao_left":88.0}'
+  ```
 
-### Registar Utilizador
-* **Endpoint:** `/api/registo`
-* **Método:** `POST`
-* **Descrição:** Regista um novo utilizador na plataforma.
-* **Payload (Body):**
-  ```json
-  {
-    "email": "exemplo@ua.pt",
-    "password": "senha_segura",
-    "nickname": "Explorador"
-  } 
+#### 4.4. Listar Todos os Barcos (Oceano Global)
+* **Title:** Obter Barcos do Oceano
+* **URL:** `/api/barcos`
+* **Method:** `GET`
+* **URL Params:** None
+* **Data Params:** None
+* **Success Response:**
+  * **Code:** `200 OK`
+  * **Content:** `[ { "id_barco": 1, "texto": "...", "tag_emocao": "Esperança", "cor": "amarelo", "posicao_top": 150.5, "posicao_left": 200.0, "autor_id": 1, "nickname": "NavegadorSolitario" } ]`
+* **Error Response:**
+  * **Code:** `500 INTERNAL SERVER ERROR` — `{ "erro": "Erro ao carregar o oceano." }`
+* **Sample Call:**
+  ```bash
+  curl -X GET http://localhost:3000/api/barcos
+  ```
 
-* **Respostas Esperadas:**
-  * `201 Created` (Mensagem de sucesso e ID gerado)
-  * `500 Internal Server Error` (Erro de servidor)
+#### 4.5. Obter Barco por ID
+* **Title:** Obter Detalhes de um Barco
+* **URL:** `/api/barcos/:id`
+* **Method:** `GET`
+* **URL Params:** `Required: id=[integer]`
+* **Data Params:** None
+* **Success Response:**
+  * **Code:** `200 OK`
+  * **Content:** `{ "id_barco": 1, "texto": "...", "tag_emocao": "Esperança", "nickname": "NavegadorSolitario" }`
+* **Error Response:**
+  * **Code:** `404 NOT FOUND` — `{ "erro": "Barco não encontrado." }`
+* **Sample Call:**
+  ```bash
+  curl -X GET http://localhost:3000/api/barcos/1
+  ```
 
-**Login de Utilizador**
-* **Endpoint:** `/api/login`
-* **Método:** `POST`
-* **Descrição:** Valida as credenciais do utilizador e permite o acesso à aplicação.
-* **Payload (Body):**
-  ```json
-  {
-    "email": "exemplo@ua.pt",
-    "password": "senha_segura"
-  }
+#### 4.6. Obter Barcos por Utilizador
+* **Title:** Obter Barcos Criados por um Utilizador
+* **URL:** `/api/barcos/utilizador/:utilizador_id`
+* **Method:** `GET`
+* **URL Params:** `Required: utilizador_id=[integer]`
+* **Data Params:** None
+* **Success Response:**
+  * **Code:** `200 OK`
+  * **Content:** `[ { "id_barco": 1, "texto": "...", "autor_id": 1, "nickname": "NavegadorSolitario" } ]`
+* **Error Response:**
+  * **Code:** `500 INTERNAL SERVER ERROR` — `{ "erro": "Erro interno ao procurar os barcos do utilizador." }`
+* **Sample Call:**
+  ```bash
+  curl -X GET http://localhost:3000/api/barcos/utilizador/1
+  ```
 
-#### 4.2. Gestão de Barcos (Desabafos)
+#### 4.7. Guardar Barco no Porto Seguro
+* **Title:** Guardar Barco nos Favoritos
+* **URL:** `/api/barcos/guardar`
+* **Method:** `POST`
+* **URL Params:** None
+* **Data Params:** `{ "utilizador_id": integer, "barco_id": integer }`
+* **Success Response:**
+  * **Code:** `200 OK`
+  * **Content:** `{ "mensagem": "Barco guardado com sucesso!" }`
+* **Error Response:**
+  * **Code:** `500 INTERNAL SERVER ERROR` — `{ "erro": "Erro ao guardar barco no Porto Seguro." }`
+* **Sample Call:**
+  ```bash
+  curl -X POST http://localhost:3000/api/barcos/guardar -H "Content-Type: application/json" -d '{"utilizador_id":1,"barco_id":3}'
+  ```
 
-**Lançar um Barco ao Mar (Criar)**
-* **Endpoint:** `/api/barcos`
-* **Método:** `POST`
-* **Descrição:** Guarda um novo barco (desabafo) na base de dados, associando-lhe uma emoção e as coordenadas espaciais para visualização no mapa.
-* **Payload (Body):**
-  ```json
-  {
-    "autor_id": 1,
-    "texto": "Hoje foi um dia difícil, mas vai passar.",
-    "tag_emocao": "Ansiedade",
-    "cor": "#4A4F54",
-    "posicao_top": 150.5,
-    "posicao_left": 200.0
-  }
-* **Respostas Esperadas:**
-  * `201 Created` (Mensagem de sucesso e ID do barco)
-  * `500 Internal Server Error` (Erro ao guardar)
+#### 4.8. Arquivar Barco
+* **Title:** Arquivar Barco
+* **URL:** `/api/barcos/arquivar`
+* **Method:** `PUT`
+* **URL Params:** None
+* **Data Params:** `{ "utilizador_id": integer, "barco_id": integer }`
+* **Success Response:**
+  * **Code:** `200 OK`
+  * **Content:** `{ "mensagem": "Barco movido para os Arquivados!" }`
+* **Error Response:**
+  * **Code:** `500 INTERNAL SERVER ERROR` — `{ "erro": "Erro ao arquivar barco." }`
+* **Sample Call:**
+  ```bash
+  curl -X PUT http://localhost:3000/api/barcos/arquivar -H "Content-Type: application/json" -d '{"utilizador_id":1,"barco_id":2}'
+  ```
 
-**Oceano Global (Ler todos os Barcos)**
-* **Endpoint:** `/api/barcos`
-* **Método:** `GET`
-* **Descrição:** Retorna todos os barcos lançados na plataforma para renderização no mapa, efetuando um `JOIN` com a tabela de utilizadores para incluir o `nickname` do autor (mantendo o anonimato do email real).
-* **Payload (Body):** *(Nenhum)*
-* **Respostas Esperadas:**
-  * `200 OK` (Array de objetos JSON com os barcos)
-  * `500 Internal Server Error` (Erro ao carregar dados)
+#### 4.9. Consultar Porto Seguro do Utilizador
+* **Title:** Obter Barcos Guardados, Próprios e Arquivados
+* **URL:** `/api/porto-seguro/:utilizador_id`
+* **Method:** `GET`
+* **URL Params:** `Required: utilizador_id=[integer]`
+* **Data Params:** None
+* **Success Response:**
+  * **Code:** `200 OK`
+  * **Content:** `{ "guardados": [...], "meus_barcos": [...], "arquivados": [...] }`
+* **Error Response:**
+  * **Code:** `500 INTERNAL SERVER ERROR` — `{ "erro": "Erro ao carregar o Porto Seguro." }`
+* **Sample Call:**
+  ```bash
+  curl -X GET http://localhost:3000/api/porto-seguro/1
+  ```
+  ### Manual do Utilizador
 
-  
-### 5. Primeira Versão do Dicionário de Dados
+1. **Autenticação e Registo:** Ao abrir a aplicação, o utilizador inicia sessão (*Set Sail*) com email e password ou cria uma conta anónima (*Sign Up*) definindo um *Nickname* de navegador.
+   * <img width="402" height="874" alt="login" src="https://github.com/user-attachments/assets/58b2dd1b-acac-4ee4-8216-c7712c5560b9" />
+   * <img width="402" height="874" alt="sign up" src="https://github.com/user-attachments/assets/c785de29-e387-4e4f-9011-86f4f27df93e" />
+2. **Exploração do Oceano:** No separador *Oceano*, o utilizador visualiza os barcos espalhados pelo mapa da Europa, diferenciados pela cor da emoção. Ao tocar num país, surge uma barra inferior que permite lançar um barco diretamente para essa região.
+   * <img width="402" height="874" alt="home (map) (1)" src="https://github.com/user-attachments/assets/e77e9e46-4405-4050-aefe-5f37c830e6da" />
+3. **Aviso de Conteúdo e Leitura:** Ao tocar num barco, surge o diálogo de consentimento (*"This boat carries a message of \<Emotion\>, do you want to read it?"*). Ao escolher **Open Boat**, abre-se a mensagem completa com as opções **Guardar** e **Arquivar**.
+   * <img width="402" height="874" alt="grief message warning" src="https://github.com/user-attachments/assets/396a2b32-c4f1-4b07-96da-f3b2d3179dd5" />
+   * <img width="402" height="874" alt="example of a grief boat" src="https://github.com/user-attachments/assets/d71dfb9f-5964-49ee-8a79-123f2f1f218b" />
+4. **Criação e Lançamento de um Barco:** Ao tocar no botão central **Criar Barco**, o utilizador escreve o desabafo (*Fold*), escolhe uma das 9 emoções (*Pick a Path*) e seleciona um destino fixo (*Chart a Course*) ou aleatório em mar aberto (*Let It Drift*), vendo o barco zarpar (*Set Sail*).
+   * <img width="402" height="874" alt="write a new boat (2)" src="https://github.com/user-attachments/assets/6fc706ab-0a56-4d43-971c-5d458fe78c58" />
+   * <img width="402" height="874" alt="set the tone (2)" src="https://github.com/user-attachments/assets/938a4b92-7c5d-4f6b-969d-b4da5783b09e" />
+   * <img width="402" height="874" alt="choose the destination (2)" src="https://github.com/user-attachments/assets/13a6a3aa-9617-4bb8-967d-9b43dce245ca" />
+   * <img width="402" height="874" alt="select a country (1)" src="https://github.com/user-attachments/assets/220d8050-3cea-426e-a02e-dc9746a1ebe2" />
+   * <img width="402" height="874" alt="set sail (2)" src="https://github.com/user-attachments/assets/df68ddf1-8e0b-4e8f-b91c-4ed63152ecde" />
+5. **Gestão no Porto Seguro:** No separador *Porto Seguro*, o utilizador alterna entre **Guardados**, **Meus Barcos** e **Arquivados** (com opção de desarquivar a qualquer momento).
+   * <img width="402" height="874" alt="my boats (1)" src="https://github.com/user-attachments/assets/3d96129b-1d20-4823-b8f7-59f558f64149" />
 
-O Dicionário de Dados descreve ao detalhe a estrutura do Modelo Entidade-Relação (MER) implementado na base de dados MySQL, especificando as tabelas, os tipos de dados e as respetivas restrições.
+### 5. Dicionário de Dados (Modelo Entidade-Relação)
 
-#### 5.1. Tabela: `Utilizador`
-Armazena as credenciais e informações de perfil dos utilizadores da aplicação.
+O Dicionário de Dados descreve a estrutura relacional implementada na base de dados MySQL (`origami_db`), especificando as tabelas, tipos de dados e restrições de integridade:
 
+#### 1. Tabela: `utilizadores`
 | Atributo | Tipo de Dados | Restrições | Descrição |
 | :--- | :--- | :--- | :--- |
-| `id_utilizador` | INT | PK, AUTO_INCREMENT | Identificador único do utilizador. |
-| `email` | VARCHAR(255) | UNIQUE, NOT NULL | Endereço de email para login (mantido privado). |
-| `password` | VARCHAR(255) | NOT NULL | Hash da palavra-passe do utilizador. |
-| `nickname` | VARCHAR(50) | NOT NULL | Nome fictício/público escolhido pelo utilizador. |
-| `data_criacao` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Data e hora de registo na plataforma. |
+| `id_utilizador` | `INT` | `PK`, `AUTO_INCREMENT` | Identificador único do utilizador. |
+| `email` | `VARCHAR(255)` | `NOT NULL`, `UNIQUE` | Endereço de email para autenticação (privado). |
+| `password` | `VARCHAR(255)` | `NOT NULL` | Palavra-passe da conta. |
+| `nickname` | `VARCHAR(50)` | `DEFAULT 'Anónimo'` | Nome público anónimo exibido nos barcos. |
+| `avatar_id` | `INT` | `NULL` | Referência para o ícone escolhido pelo utilizador. |
+| `data_criacao` | `DATETIME` | `DEFAULT CURRENT_TIMESTAMP` | Data e hora de registo na plataforma. |
 
-#### 5.2. Tabela: `Barco`
-Guarda os desabafos criados pelos utilizadores e a sua posição espacial no oceano virtual.
-
+#### 2. Tabela: `barcos`
 | Atributo | Tipo de Dados | Restrições | Descrição |
 | :--- | :--- | :--- | :--- |
-| `id_barco` | INT | PK, AUTO_INCREMENT | Identificador único do barco. |
-| `texto` | TEXT | NOT NULL | O conteúdo do desabafo escrito pelo utilizador. |
-| `tag_emocao` | VARCHAR(50) | NOT NULL | A emoção associada ao desabafo (ex: Ansiedade, Luto). |
-| `cor` | VARCHAR(7) | NOT NULL | O código hexadecimal da cor do barco (ex: #4A4F54). |
-| `posicao_top` | DECIMAL(8,2) | NOT NULL | Coordenada Y (vertical) para renderização no mapa. |
-| `posicao_left` | DECIMAL(8,2) | NOT NULL | Coordenada X (horizontal) para renderização no mapa. |
-| `autor_id` | INT | FK, NOT NULL | Referência ao `id_utilizador` que criou o barco. |
+| `id_barco` | `INT` | `PK`, `AUTO_INCREMENT` | Identificador único do barco. |
+| `texto` | `TEXT` | `NOT NULL` | Conteúdo do desabafo escrito pelo utilizador. |
+| `tag_emocao` | `VARCHAR(50)` | `NOT NULL` | Emoção associada ao desabafo (ex: Ansiedade, Esperança). |
+| `cor` | `VARCHAR(50)` | `NOT NULL` | Código hexadecimal ou nome da cor do barco. |
+| `posicao_top` | `FLOAT` | `NOT NULL` | Coordenada vertical (Y) no mapa. |
+| `posicao_left` | `FLOAT` | `NOT NULL` | Coordenada horizontal (X) no mapa. |
+| `data_lancamento` | `DATETIME` | `DEFAULT CURRENT_TIMESTAMP` | Data e hora em que o barco foi lançado. |
+| `autor_id` | `INT` | `FK -> utilizadores(id_utilizador)`, `NOT NULL`, `ON DELETE CASCADE` | Utilizador que criou o barco. |
 
-#### 5.3. Tabela: `Registo_Humor`
-Regista os *check-ins* diários do estado de espírito de cada utilizador.
-
+#### 3. Tabela: `registos_humor`
 | Atributo | Tipo de Dados | Restrições | Descrição |
 | :--- | :--- | :--- | :--- |
-| `id_registo` | INT | PK, AUTO_INCREMENT | Identificador único do registo de humor. |
-| `estado_espirito` | VARCHAR(50) | NOT NULL | A emoção sentida no momento do check-in. |
-| `data_registo` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Data e hora em que o registo foi efetuado. |
-| `utilizador_id` | INT | FK, NOT NULL | Referência ao `id_utilizador` que fez o check-in. |
+| `id_registo` | `INT` | `PK`, `AUTO_INCREMENT` | Identificador único do registo de humor. |
+| `estado_espirito` | `VARCHAR(50)` | `NOT NULL` | Estado emocional registado no check-in diário. |
+| `data_registo` | `DATE` | `NOT NULL` | Data do registo diário. |
+| `utilizador_id` | `INT` | `FK -> utilizadores(id_utilizador)`, `NOT NULL`, `ON DELETE CASCADE` | Utilizador associado ao registo. |
 
-#### 5.4. Tabela Associativa: `Porto_Seguro`
-Materializa a relação de muitos-para-muitos, permitindo que utilizadores guardem barcos de outros utilizadores (ou os próprios) para lerem mais tarde.
-
+#### 4. Tabela Associativa: `porto_seguro`
 | Atributo | Tipo de Dados | Restrições | Descrição |
 | :--- | :--- | :--- | :--- |
-| `utilizador_id` | INT | PK, FK | Referência ao utilizador que está a guardar o barco. |
-| `barco_id` | INT | PK, FK | Referência ao barco que está a ser guardado. |
-| `data_guarda` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Data e hora em que o barco foi adicionado ao porto seguro. |
-
-*(Nota: PK = Primary Key / Chave Primária | FK = Foreign Key / Chave Estrangeira)*
+| `utilizador_id` | `INT` | `PK`, `FK -> utilizadores(id_utilizador)`, `ON DELETE CASCADE` | Utilizador que guardou ou arquivou o barco. |
+| `barco_id` | `INT` | `PK`, `FK -> barcos(id_barco)`, `ON DELETE CASCADE` | Barco recolhido ou arquivado. |
+| `data_recolha` | `DATETIME` | `DEFAULT CURRENT_TIMESTAMP` | Data e hora em que o barco foi recolhido. |
+| `arquivado` | `BOOLEAN` | `DEFAULT FALSE` | `FALSE` = Guardado/Ativo; `TRUE` = Arquivado. |
 
 ### 6. BD Report: Guia de Dados (Esboço da Estrutura de Dados Exemplo)
 
@@ -634,3 +774,4 @@ Este guia ilustra a estrutura e a tipologia dos dados fictícios inseridos na ba
 | :--- | :--- | :--- |
 | 2 | 1 | 2023-11-08 11:45:00 |
 | 3 | 1 | 2023-11-08 18:20:00 |
+
