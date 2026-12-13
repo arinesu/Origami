@@ -31,6 +31,17 @@ Catarina Lourenço - 20251192
 **Matemática Discreta**
 <br>Ricardo Manuel de Sousa
 
+## Distribuição de Tarefas e Contribuição do Grupo
+
+| Tarefa Principal | Inês Domingos | Reginaldo António | Evandra Biala | Catarina Lourenço | Total |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Conceção, Personas e Prototipagem UI/UX (Figma) | 30% | 20% | 25% | 25% | **100%** |
+| Modelação e Implementação da Base de Dados (MySQL) | 25% | 35% | 20% | 20% | **100%** |
+| Desenvolvimento do Servidor e API REST (Node.js) | 30% | 30% | 20% | 20% | **100%** |
+| Desenvolvimento da App Móvel (Flutter / Dart) | 35% | 25% | 20% | 20% | **100%** |
+| Algoritmo de Dispersão (Matemática Discreta) | 25% | 25% | 25% | 25% | **100%** |
+| Testes, Documentação, Poster e Vídeo Final | 25% | 20% | 30% | 25% | **100%** |
+
 
 # Relatório - Projeto Mobile - Origami
 • Origami é uma aplicação móvel concebida com o intuito de promover a saúde mental e facilitar a expressão emocional, através do fornecimento de um espaço digital anónimo, imersivo e reconfortante. O seu objetivo é mitigar o isolamento e a dificuldade em partilhar sentimentos, oferecendo um mapa interativo onde os desabafos navegam como barcos de papel, um sistema de acompanhamento diário mediado por um "Espírito Guia", e a possibilidade de descobrir e guardar barcos de papel com desabafos anónimos, deixados à deriva no mapa por utilizadores aleatórios. Sem recorrer a mensagens diretas, estes textos são lançados para o globo sem um destinatário específico, promovendo uma rede orgânica de empatia e um verdadeiro porto seguro virtual.
@@ -159,10 +170,10 @@ Catarina Lourenço
 
 **6. Estimated Milestones**
 
-- UI/UX Design - September 28
-- Database - December 13
-- Mobile Programming - December 20
-- Backend Programming - January 10
+- UI/UX Design - October 25
+- Database - November 6
+- Backend Programming - November 27
+- Mobile Programming - December 4
 
 **7. Project Team**
 
@@ -447,9 +458,7 @@ Os guiões da Origami dividem-se em dois fluxos complementares (o momento de cat
 1. **Interação:** O utilizador abre a app para observar o Oceano Global e clica num barco flutuante com uma cor correspondente a "Melancolia".
 2. **Proteção (Grief Modal):** O ecrã fica turvo e surge o aviso prévio de conteúdo sensível. O utilizador reflete sobre o seu estado de espírito e aceita abrir o barco apenas se se sentir capaz de ajudar.
 3. **Leitura e Empatia:** Lê o desabafo anónimo.
-
-
-5. **Conforto:** Em vez de dar um "Like", envia um símbolo de conforto ("Send Love") que chega anonimamente ao autor do barco, ou decide gravar essa mensagem no seu "Porto Seguro" para ler mais tarde.
+4. **Conforto:** Em vez de dar um "Like", envia um símbolo de conforto ("Send Love") que chega anonimamente ao autor do barco, ou decide gravar essa mensagem no seu "Porto Seguro" para ler mais tarde.
 
 ### 3. Diagrama de Classes 
 
@@ -736,42 +745,37 @@ O Dicionário de Dados descreve a estrutura relacional implementada na base de d
 | `data_recolha` | `DATETIME` | `DEFAULT CURRENT_TIMESTAMP` | Data e hora em que o barco foi recolhido. |
 | `arquivado` | `BOOLEAN` | `DEFAULT FALSE` | `FALSE` = Guardado/Ativo; `TRUE` = Arquivado. |
 
-### 6. BD Report: Guia de Dados (Esboço da Estrutura de Dados Exemplo)
+### 6. BD Report: Guia de Dados (Base de Dados Exemplo)
 
-Este guia ilustra a estrutura e a tipologia dos dados fictícios inseridos na base de dados através do script `populate.sql`. Estes dados de povoamento foram estruturados para simular um ecossistema real de utilização da aplicação Origami, espelhando os perfis e as dores das *Personas* definidas anteriormente (Sofia, Alex e Tiago).
+Este guia ilustra os dados fictícios inseridos através do script `populate.sql` para simular o funcionamento da aplicação nos seus diferentes contextos de utilização:
 
-#### 6.1. Dados de Exemplo: Utilizador
-*(A password encontra-se em formato hash para simular os requisitos de segurança da API)*
+#### 6.1. Dados de Exemplo: `utilizadores`
+| id_utilizador | email | password | nickname | avatar_id |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `joao.monge@ua.pt` | `hashpass1` | NavegadorSolitario | 1 |
+| 2 | `maria.costa@ua.pt` | `hashpass2` | EstrelaDoMar | 2 |
+| 3 | `rui.silva@ua.pt` | `hashpass3` | Farol | 3 |
 
-| id_utilizador | email | password (hash) | nickname |
-| :--- | :--- | :--- | :--- |
-| 1 | sofia.estudante@ua.pt | `$2b$10$xyz789...` | Lótus |
-| 2 | alex.cons@ua.pt | `$2b$10$abc123...` | Viajante |
-| 3 | tiago.apoio@ua.pt | `$2b$10$qwe456...` | Farol |
-
-#### 6.2. Dados de Exemplo: Barco
-*(Desabafos lançados no oceano global com as respetivas coordenadas de renderização)*
-
+#### 6.2. Dados de Exemplo: `barcos`
 | id_barco | texto | tag_emocao | cor | posicao_top | posicao_left | autor_id |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | "Os exames estão a dar cabo de mim, sinto que não vou conseguir." | Ansiedade | #4A4F54 | 250.50 | 120.30 | 1 |
-| 2 | "Hoje consegui sair da cama e ir dar uma volta. Pequenas vitórias." | Esperança | #F2D2BD | 410.15 | 300.00 | 2 |
-| 3 | "Sinto-me tão sozinho mesmo rodeado de pessoas na faculdade." | Melancolia | #808080 | 150.00 | 450.75 | 1 |
+| 1 | "Hoje o dia foi muito cansativo, mas consegui entregar o projeto de PDM." | Esperança | amarelo | 150.5 | 200.0 | 1 |
+| 2 | "Sinto-me um pouco ansiosa com a apresentação de amanhã." | Ansiedade | azul | 300.0 | 100.5 | 2 |
+| 3 | "Que paz estar a ouvir o som do mar agora enquanto programo." | Paz | branco | 450.2 | 320.1 | 3 |
+| 4 | "Tenho medo de não conseguir acabar o relatório a tempo." | Ansiedade | vermelho | 120.0 | 80.0 | 1 |
 
-#### 6.3. Dados de Exemplo: Registo_Humor
-*(O histórico de check-ins diários para monitorização emocional dos utilizadores)*
-
+#### 6.3. Dados de Exemplo: `registos_humor`
 | id_registo | estado_espirito | data_registo | utilizador_id |
 | :--- | :--- | :--- | :--- |
-| 1 | Exausta | 2023-11-08 10:00:00 | 1 |
-| 2 | Calmo | 2023-11-08 14:30:00 | 2 |
-| 3 | Ansiosa | 2023-11-09 09:15:00 | 1 |
+| 1 | Calmo | 2026-11-08 | 1 |
+| 2 | Ansioso | 2026-11-08 | 2 |
+| 3 | Motivado | 2026-11-08 | 3 |
 
-#### 6.4. Dados de Exemplo: Porto_Seguro (Tabela Associativa)
-*(Simula a interação do ecossistema: o 'Alex' e o 'Tiago' guardam o desabafo da 'Sofia' para oferecerem suporte)*
+#### 6.4. Dados de Exemplo: `porto_seguro`
+| utilizador_id | barco_id | arquivado | Contexto Simulado |
+| :--- | :--- | :--- | :--- |
+| 1 | 2 | `FALSE` | NavegadorSolitario guardou o barco de ansiedade da EstrelaDoMar. |
+| 2 | 3 | `FALSE` | EstrelaDoMar guardou o barco de paz do Farol. |
+| 3 | 1 | `FALSE` | Farol guardou o barco de esperança do NavegadorSolitario. |
 
-| utilizador_id | barco_id | data_guarda |
-| :--- | :--- | :--- |
-| 2 | 1 | 2023-11-08 11:45:00 |
-| 3 | 1 | 2023-11-08 18:20:00 |
 
