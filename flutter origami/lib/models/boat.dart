@@ -76,7 +76,6 @@ class Boat {
 
     final limpo = valor.trim().toLowerCase();
 
-    // Suporta os nomes de cores do populate.sql
     switch (limpo) {
       case 'amarelo':
         return const Color(0xFFE5D27B);
@@ -92,7 +91,6 @@ class Boat {
         return const Color(0xFF8E7A93);
     }
 
-    // Suporta formatos hexadecimais (#RRGGBB ou 0xFFRRGGBB)
     final hex = limpo.replaceAll('#', '').replaceAll('0x', '');
     if (hex.length == 6) {
       final parsed = int.tryParse('FF$hex', radix: 16);
