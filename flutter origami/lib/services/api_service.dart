@@ -5,9 +5,9 @@ import '../models/porto_seguro.dart';
 import '../models/user.dart';
 
 class ApiService {
-  // No Emulador Android, 10.0.2.2 aponta para o localhost do teu PC.
-  // Se testares no Chrome/Windows Desktop, muda para 'http://localhost:3000/api'.
-  static const String baseUrl = 'http://10.0.2.2:3000/api';
+  // No Emulador Android, 10.0.2.2 aponta para o localhost.
+  static const String baseUrl = 'http://localhost:3000/api';
+  //static const String baseUrl = 'http://10.0.2.2:3000/api';
 
   // Guarda o utilizador logado em memória durante a sessão
   static User? utilizadorAtual;
