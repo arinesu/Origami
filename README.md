@@ -778,6 +778,6 @@ Este guia ilustra os dados fictícios inseridos através do script `populate.sql
 | 2 | 3 | `FALSE` | EstrelaDoMar guardou o barco de paz do Farol. |
 | 3 | 1 | `FALSE` | Farol guardou o barco de esperança do NavegadorSolitario. |
 
-###Poster
+### Poster
 <img width="1587" height="2245" alt="ORIGAMI" src="https://github.com/user-attachments/assets/6018a72c-cccb-4509-98e1-6b5e581d1d0c" />
 
